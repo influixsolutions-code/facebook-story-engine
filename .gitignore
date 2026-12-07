@@ -1,0 +1,24 @@
+# Keys and local settings never go in the repo
+.env
+.env.*
+!.env.example
+*.key
+config.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Generated output
+output/
+generated/
+*.bak*
+
+# Editors / tools
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

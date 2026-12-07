@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b16" />
+  <title>Story Engine · stories for your Facebook Page</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="{{ 'is-demo' if demo else '' }}">
+  <!-- Background: night sky with slow aurora -->
+  <div class="sky" aria-hidden="true">
+    <span class="aurora a1"></span>
+    <span class="aurora a2"></span>
+    <span class="aurora a3"></span>
+    <span class="stars"></span>
+    <span class="grain"></span>
+  </div>
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Story Engine home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="18" height="18"><path d="M8 7h11a5 5 0 0 1 0 10h-6a5 5 0 0 0 0 10h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-name">Story Engine</span>
+    </a>
+
+    <div class="status" id="status">
+      {% if demo %}<span class="chip chip-demo" title="Sample content. Nothing is sent to OpenAI or Facebook."><i></i>Demo mode</span>{% endif %}
+      <button class="chip" id="chipAI" type="button" data-open-settings="openai"><i></i><span class="long">OpenAI</span><span class="short">AI</span></button>
+      <button class="chip" id="chipFB" type="button" data-open-settings="facebook"><i></i><span class="long">Facebook Page</span><span class="short">Page</span></button>
+    </div>
+
+    <button id="settingsBtn" class="btn btn-ghost btn-icon-text" type="button" data-open-settings="openai">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      <span>Settings</span>
+    </button>
+  </header>
+
+  <main class="page">
+    <!-- ===================== DASHBOARD ===================== -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Facebook Story Engine</p>
+        <h1>Stories in your voice,<br /><em>from idea to published post.</em></h1>
+        <p class="lede">Pick an idea, get a finished story and a matching image, then publish it to your Page. Nothing is posted until you press the button.</p>
+      </div>
+
+      <div class="stats glass" aria-label="This session">
+        <div class="stat"><b id="statIdeas">0</b><span>ideas</span></div>
+        <div class="stat"><b id="statStories">0</b><span>stories</span></div>
+        <div class="stat"><b id="statImages">0</b><span>images</span></div>
+        <div class="stat"><b id="statPublished">0</b><span>published</span></div>
+        <p class="stats-foot"><span class="dot-live"></span><span id="voiceNote">Voice: loading examples…</span></p>
+      </div>
+    </section>
+
+    <!-- ===================== 4-STEP FLOW ===================== -->
+    <nav class="flow glass" aria-label="Progress">
+      <div class="flow-rail"><span id="flowFill"></span></div>
+      <ol>
+        <li class="fstep is-active" data-step="1"><button type="button" data-goto="1"><span class="fnum">1</span><span class="ftxt"><b>Ideas</b><small>Pick what to write</small></span></button></li>
+        <li class="fstep" data-step="2"><button type="button" data-goto="2"><span class="fnum">2</span><span class="ftxt"><b>Story</b><small>500–700 words</small></span></button></li>
+        <li class="fstep" data-step="3"><button type="button" data-goto="3"><span class="fnum">3</span><span class="ftxt"><b>Image</b><small>Portrait, 3:4</small></span></button></li>
+        <li class="fstep" data-step="4"><button type="button" data-goto="4"><span class="fnum">4</span><span class="ftxt"><b>Publish</b><small>To your Page</small></span></button></li>
+      </ol>
+    </nav>
+
+    <!-- ===================== STEP 1: IDEAS ===================== -->
+    <section class="stage glass" id="stageIdeas">
+      <header class="stage-head">
+        <div>
+          <p class="stage-kicker">Step 1</p>
+          <h2>What should we write about?</h2>
+        </div>
+      </header>
+
+      <form class="ask" id="askForm" autocomplete="off">
+        <label class="sr-only" for="topicInput">Topic</label>
+        <svg class="ask-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        <input id="topicInput" type="text" placeholder="A topic, or leave empty: winters in the '80s, old factories, village life…" />
+        <button id="genIdeasBtn" class="btn btn-primary" type="submit">
+          <span class="btn-label">Get 10 ideas</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="hint">Empty is fine: the ideas will follow the style of your example posts. Ideas you already saw are never repeated.</p>
+
+      <div class="ideas-wrap">
+        <div class="ideas-head hidden" id="ideasHead">
+          <h3>Pick the ideas you like</h3>
+          <button id="moreIdeasBtn" class="btn btn-ghost btn-sm" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+            Ten more
+          </button>
+        </div>
+
+        <div id="ideasGrid" class="ideas-grid">
+          <div class="empty" id="ideasEmpty">
+            <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="empty-title">Your ideas will appear here</p>
+            <p class="empty-sub">Ten short story ideas at a time, in the voice of your best posts.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock hidden" id="dock">
+        <div class="dock-left">
+          <span class="dock-count" id="selCount">0 selected</span>
+          <div class="seg" id="imgMode" role="radiogroup" aria-label="Image">
+            <button type="button" role="radio" data-q="none">No image<small>prompt only</small></button>
+            <button type="button" role="radio" data-q="low">Draft<small>~1¢</small></button>
+            <button type="button" role="radio" data-q="medium">HD<small>~4¢</small></button>
+            <button type="button" role="radio" data-q="high">Ultra<small>~16¢</small></button>
+          </div>
+        </div>
+        <button id="writeBtn" class="btn btn-primary" type="button" disabled>
+          <span class="btn-label">Write stories</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== STEPS 2-3: STORY + IMAGE ===================== -->
+    <section class="stage stage-bare hidden" id="stageStories">
+      <header class="stage-head">
+        <div>
+          <p class="stage-kicker">Steps 2 &amp; 3</p>
+          <h2>Your stories</h2>
+        </div>
+        <button id="restartBtn" class="btn btn-ghost btn-sm" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New batch
+        </button>
+      </header>
+      <div id="storyList" class="story-list"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Story Engine</span><span class="sep">·</span><span>Runs on your computer. Keys stay on your computer.</span>
+  </footer>
+
+  <!-- ===================== STEP 4: PUBLISH SHEET ===================== -->
+  <div class="overlay hidden" id="publishOverlay">
+    <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="pubTitle">
+      <button class="x" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="sheet-grid">
+        <div class="fbpreview" id="fbPreview">
+          <div class="fb-head">
+            <span class="fb-avatar" aria-hidden="true"></span>
+            <div><b id="fbPageName">Your Page</b><small>Just now · <svg viewBox="0 0 16 16" width="11" height="11"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13" fill="none" stroke="currentColor" stroke-width="1.2"/></svg> Public</small></div>
+          </div>
+          <p class="fb-caption" id="fbCaption"></p>
+          <div class="fb-img" id="fbImg"></div>
+          <div class="fb-actions"><span>Like</span><span>Comment</span><span>Share</span></div>
+        </div>
+
+        <div class="pub-side">
+          <p class="stage-kicker">Step 4</p>
+          <h2 id="pubTitle">Publish to your Page</h2>
+
+          <div class="pub-state" data-state="confirm">
+            <ul class="checks">
+              <li id="chkStory"><i></i>Story ready <small id="chkStoryNote"></small></li>
+              <li id="chkImage"><i></i><span id="chkImageText">Image attached</span></li>
+              <li id="chkPage"><i></i><span id="chkPageText">Page connected</span></li>
+            </ul>
+            <p class="warn">This posts publicly on your Facebook Page, right away.</p>
+            <div class="pub-actions">
+              <button class="btn btn-ghost" type="button" data-close>Not yet</button>
+              <button class="btn btn-primary btn-fb" id="publishBtn" type="button">
+                <span class="btn-label">Publish now</span><span class="spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pub-state hidden" data-state="done">
+            <div class="done-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+            <p class="done-title">Published.</p>
+            <p class="done-sub" id="doneSub">It is live on your Page.</p>
+            <div class="pub-actions">
+              <a class="btn btn-ghost hidden" id="openPostBtn" href="#" target="_blank" rel="noopener">Open the post</a>
+              <button class="btn btn-primary" type="button" data-close>Back to stories</button>
+            </div>
+          </div>
+
+          <div class="pub-state hidden" data-state="error">
+            <div class="err-box"><b>Facebook said no.</b><p id="pubError"></p></div>
+            <div class="pub-actions">
+              <button class="btn btn-ghost" type="button" data-open-settings="facebook">Check settings</button>
+              <button class="btn btn-primary" type="button" id="pubRetry">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS DRAWER ===================== -->
+  <div class="overlay overlay-side hidden" id="settingsOverlay">
+    <aside class="drawer glass" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <header class="drawer-head">
+        <div>
+          <p class="stage-kicker">Settings</p>
+          <h2 id="setTitle">Keys, voice and Page</h2>
+        </div>
+        <button class="x" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="drawer-body">
+        <section class="set-group" id="setOpenai">
+          <h3><span class="set-n">A</span>OpenAI <span class="pill" id="aiPill">not set</span></h3>
+          <label class="field">
+            <span>API key</span>
+            <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+            <small id="apiKeyNote">Saved only on this computer. Leave empty to keep the saved key.</small>
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <div class="select">
+              <select id="modelSelect">
+                <optgroup label="GPT-5">
+                  <option value="gpt-5.5">gpt-5.5 · best quality</option>
+                  <option value="gpt-5.4">gpt-5.4</option>
+                  <option value="gpt-5-mini">gpt-5-mini · fast, cheaper</option>
+                  <option value="gpt-5-nano">gpt-5-nano · cheapest</option>
+                </optgroup>
+                <optgroup label="GPT-4.1">
+                  <option value="gpt-4.1">gpt-4.1</option>
+                  <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+                  <option value="gpt-4.1-nano">gpt-4.1-nano</option>
+                </optgroup>
+                <optgroup label="GPT-4o">
+                  <option value="gpt-4o">gpt-4o</option>
+                  <option value="gpt-4o-mini">gpt-4o-mini</option>
+                </optgroup>
+                <option value="__custom__">Other (type it)…</option>
+              </select>
+            </div>
+            <input id="modelCustom" type="text" placeholder="Exact model name" class="hidden" />
+          </label>
+        </section>
+
+        <section class="set-group" id="setVoice">
+          <h3><span class="set-n">B</span>Your voice</h3>
+          <label class="field">
+            <span>Example posts <em id="exCount"></em></span>
+            <textarea id="examplesInput" rows="9" placeholder="Paste a few of your best posts, one after another."></textarea>
+            <small>The model copies the rhythm, hook and structure of these, never the text itself.</small>
+          </label>
+        </section>
+
+        <section class="set-group" id="setFacebook">
+          <h3><span class="set-n">C</span>Facebook Page <span class="pill" id="fbPill">not set</span></h3>
+          <label class="field">
+            <span>Page ID</span>
+            <input id="fbPageInput" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Page access token</span>
+            <input id="fbTokenInput" type="password" placeholder="Needs the pages_manage_posts permission" autocomplete="off" spellcheck="false" />
+            <small id="fbTokenNote">Leave empty to keep the saved token.</small>
+          </label>
+          <button type="button" id="fbCheckBtn" class="btn btn-ghost btn-sm">
+            <span class="btn-label">Check the connection</span><span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="check-result hidden" id="fbCheckResult"></p>
+        </section>
+      </div>
+
+      <footer class="drawer-foot">
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+        <button id="saveSettings" class="btn btn-primary" type="button">Save settings</button>
+      </footer>
+    </aside>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
