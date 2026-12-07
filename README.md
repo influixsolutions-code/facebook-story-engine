@@ -4,7 +4,7 @@
 
 `Built in spring 2026` · the posts below are from April 2026
 
-<!-- VIDEO -->
+https://github.com/user-attachments/assets/b8a27631-be4c-451d-8675-c3c6ce362c97
 
 I run a Facebook Page with stories about recent Romanian history: life in the '80s, old factories, winters under the regime.
 This app writes those posts. I pick an idea, it writes a finished story the way I write, makes a photo-real image to go with it,
